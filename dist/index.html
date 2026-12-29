@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>일본 소도시 연상 퀴즈 100</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F3F6;
+  --text: #111214;
+  --quiet: #646A73;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --accent: #0F766E;
+  --accent-soft: #CCFBF1;
+  --ok: #15803D;
+  --ok-soft: #DCFCE7;
+  --bad: #B91C1C;
+  --bad-soft: #FEE2E2;
+  --warn: #B45309;
+  --warn-soft: #FEF3C7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F5F7;
+    --quiet: #B0B5C0;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --accent: #2DD4BF;
+    --accent-soft: rgb(20 184 166 / .18);
+    --ok: #4ADE80;
+    --ok-soft: rgb(34 197 94 / .18);
+    --bad: #F87171;
+    --bad-soft: rgb(239 68 68 / .18);
+    --warn: #FBBF24;
+    --warn-soft: rgb(245 158 11 / .18);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+.date-label { font-size: 13px; color: var(--quiet); margin-top: 4px; }
+.streak-box { background: var(--card); border-radius: 14px; padding: 8px 12px; text-align: right; flex-shrink: 0; }
+.streak-num { font-size: 18px; font-weight: 800; line-height: 1.1; }
+.streak-cap { font-size: 11px; color: var(--quiet); margin-top: 2px; }
+
+.tabs { display: flex; gap: 6px; background: var(--fill); padding: 4px; border-radius: 14px; margin-bottom: 16px; }
+.tab { flex: 1; border: 0; background: transparent; color: var(--quiet); font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; border-radius: 10px; cursor: pointer; }
+.tab.active { background: var(--card); color: var(--text); }
+
+.progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--quiet); }
+.dots { display: flex; gap: 6px; }
+.dot { width: 28px; height: 6px; border-radius: 99px; background: var(--fill); }
+.dot.ok { background: var(--ok); }
+.dot.bad { background: var(--bad); }
+.dot.cur { background: var(--key); }
+
+.card { background: var(--card); border-radius: 20px; padding: 20px; margin-bottom: 14px; }
+.meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.meta-left { display: flex; align-items: center; gap: 6px; }
+.tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--fill); color: var(--quiet); }
+.tag.region { background: var(--accent-soft); color: var(--accent); }
+.tag.mid { background: var(--warn-soft); color: var(--warn); }
+.tag.high { background: #F3E8FF; color: #7E22CE; }
+.tag.pro { background: var(--bad-soft); color: var(--bad); }
+@media (prefers-color-scheme: dark) {
+  .tag.high { background: rgb(168 85 247 / .22); color: #D8B4FE; }
+}
+
+.clue-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.clue-box { background: var(--fill); border-radius: 14px; padding: 15px 16px; display: flex; align-items: center; gap: 12px; }
+.clue-num { width: 24px; height: 24px; border-radius: 99px; background: var(--card); color: var(--quiet); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.clue-text { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+.eq-line { text-align: center; font-size: 14px; font-weight: 700; color: var(--quiet); margin: 6px 0 14px; }
+
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choice { width: 100%; border: 0; background: var(--fill); color: var(--text); font: inherit; font-size: 16px; font-weight: 700; padding: 15px 12px; min-height: 54px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; transition: transform 120ms ease-out; }
+.choice:active { transform: scale(.97); }
+.choice.correct { background: var(--ok-soft); color: var(--ok); font-weight: 800; }
+.choice.wrong { background: var(--bad-soft); color: var(--bad); }
+.choice.dim { opacity: .45; }
+
+.explain { margin-top: 16px; padding: 14px 16px; background: var(--fill); border-radius: 14px; font-size: 14px; line-height: 1.6; }
+.explain-head { font-weight: 800; margin-bottom: 4px; font-size: 15px; }
+.explain-head.ok { color: var(--ok); }
+.explain-head.bad { color: var(--bad); }
+.tip-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgb(120 128 140 / .2); font-size: 13px; color: var(--quiet); }
+.tip-box strong { color: var(--text); }
+
+.btn-row { display: flex; gap: 8px; margin-top: 16px; }
+.btn { flex: 1; border: 0; border-radius: 12px; min-height: 48px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; background: var(--fill); color: var(--text); }
+.btn.primary { background: var(--key); color: var(--on-key); }
+.btn:active { transform: scale(.98); }
+
+.region-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+.region-stat { background: var(--card); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; border: 0; text-align: left; color: var(--text); font: inherit; cursor: pointer; }
+.rs-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+.rs-cnt { color: var(--quiet); font-variant-numeric: tabular-nums; }
+.rs-bar { height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+.rs-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+
+.search-row { margin-bottom: 10px; }
+.search-input { width: 100%; border: 0; background: var(--card); color: var(--text); font: inherit; font-size: 14px; padding: 12px 14px; border-radius: 12px; outline: none; }
+.search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+
+.filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+.filters::-webkit-scrollbar { display: none; }
+.chip { border: 0; background: var(--fill); color: var(--quiet); font: inherit; font-size: 13px; font-weight: 700; padding: 9px 14px; border-radius: 99px; white-space: nowrap; cursor: pointer; min-height: 38px; }
+.chip.active { background: var(--key); color: var(--on-key); }
+
+.list-item { width: 100%; border: 0; background: var(--card); color: var(--text); border-radius: 16px; padding: 14px 16px; text-align: left; font: inherit; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.list-item:active { transform: scale(.98); }
+.li-title { font-size: 15px; font-weight: 700; line-height: 1.38; }
+.li-sub { font-size: 12px; color: var(--quiet); margin-top: 4px; }
+.li-status { font-size: 12px; font-weight: 800; flex-shrink: 0; }
+.li-status.ok { color: var(--ok); }
+.li-status.bad { color: var(--bad); }
+
+.summary-card { text-align: center; padding: 26px 20px; }
+.sum-big { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.sum-sub { font-size: 14px; color: var(--quiet); margin-top: 8px; line-height: 1.5; }
+.note-line { font-size: 12px; color: var(--quiet); margin-top: 12px; text-align: center; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>일본 소도시 연상 퀴즈</h1>
+      <div class="date-label" id="todayLabel"></div>
+    </div>
+    <div class="streak-box">
+      <div class="streak-num" id="totalCorrect">0/103</div>
+      <div class="streak-cap">모은 도시</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" id="tabDaily" type="button">오늘의 3도시</button>
+    <button class="tab" id="tabRandom" type="button">무한 랜덤</button>
+    <button class="tab" id="tabArchive" type="button">도감 (103)</button>
+  </div>
+
+  <section id="viewDaily">
+    <div class="progress-row">
+      <span id="stepLabel">1 / 3번째 도시</span>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div id="quizHost"></div>
+    <div class="note-line">일본 47개 도도부현 · 키워드 3개로 맞히는 100개 도시</div>
+  </section>
+
+  <section id="viewRandom" class="hidden">
+    <div class="filters" id="randFilters"></div>
+    <div id="randomHost"></div>
+  </section>
+
+  <section id="viewArchive" class="hidden">
+    <div class="region-grid" id="regionGrid"></div>
+    <div class="search-row"><input class="search-input" id="searchInput" type="search" placeholder="키워드·도시 이름 검색 (예: 온천, 나비부인)"></div>
+    <div class="filters" id="filters"></div>
+    <div id="archiveQuizHost" class="hidden"></div>
+    <div id="archiveList"></div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [{"id": "hk-hakodate", "region": "홋카이도", "level": "초보", "clues": ["별 모양 요새", "백만 달러 야경", "럭키피에로"], "options": ["하코다테", "비에이", "아사히카와", "노보리베쓰"], "ans": 0, "exp": "고료카쿠, 하코다테산 야경, 럭키피에로까지 개성이 확실한 남부 항구 도시입니다.", "tip": "모토마치 언덕길과 새벽 오징어 시장 조합이 정석"}, {"id": "hk-otaru", "region": "홋카이도", "level": "초보", "clues": ["가스등 운하", "오르골당", "러브레터 촬영지"], "options": ["오타루", "굿찬초", "도야코", "구시로"], "ans": 0, "exp": "옛 창고 거리를 카페·유리공방으로 살린 삿포로 근교 항구 소도시입니다.", "tip": "삿포로역 JR 쾌속 에어포트 약 35분"}, {"id": "hk-biei", "region": "홋카이도", "level": "초보", "clues": ["청의 호수", "패치워크 구릉", "크리스마스 나무"], "options": ["비에이", "오비히로", "왓카나이", "하코다테"], "ans": 0, "exp": "에메랄드빛 아오이이케와 언덕 풍경으로 사랑받는 사진 명소입니다.", "tip": "아사히카와 공항에서 차로 약 20분"}, {"id": "hk-furano", "region": "홋카이도", "level": "초보", "clues": ["라벤더 밭", "팜 도미타", "북의 나라에서"], "options": ["후라노", "아바시리", "오타루", "아사히카와"], "ans": 0, "exp": "7월 보랏빛 라벤더와 멜론이 상징인 홋카이도 중앙 분지 도시입니다.", "tip": "여름엔 비에이와 1일 투어로 묶어 이동"}, {"id": "hk-asahikawa", "region": "홋카이도", "level": "중급", "clues": ["간장 라멘", "겨울 펭귄 산책", "영하 41도 기록"], "options": ["아사히카와", "비에이", "굿찬초", "도야코"], "ans": 0, "exp": "아사히야마 동물원과 진한 쇼유 라멘이 유명한 제2의 도시입니다.", "tip": "삿포로 특급 약 1시간 25분 · 비에이 거점"}, {"id": "hk-kutchan", "region": "홋카이도", "level": "고급", "clues": ["에조 후지 요테이산", "니세코 관문", "파우더 스노"], "options": ["굿찬초", "노보리베쓰", "오비히로", "왓카나이"], "ans": 0, "exp": "겨울 세계 최고 설질을 자랑하는 니세코 스키장의 관문 소도시입니다.", "tip": "삿포로에서 오타루 경유 JR 약 2시간"}, {"id": "hk-noboribetsu", "region": "홋카이도", "level": "초보", "clues": ["지옥계곡", "붉은 도깨비상", "유황 온천"], "options": ["노보리베쓰", "구시로", "아바시리", "오타루"], "ans": 0, "exp": "화산 연기가 뿜어 나오는 지고쿠다니와 풍부한 수질의 온천마을입니다.", "tip": "신치토세 공항에서 버스/JR로 약 1시간"}, {"id": "hk-toya", "region": "홋카이도", "level": "중급", "clues": ["칼데라 호수", "여름 밤 불꽃놀이", "쇼와신잔"], "options": ["도야코", "하코다테", "비에이", "아사히카와"], "ans": 0, "exp": "호숫가 노천탕과 반년 넘게 이어지는 불꽃놀이로 유명한 온천지입니다.", "tip": "삿포로·하코다테 중간 기착지로 딱 좋음"}, {"id": "hk-obihiro", "region": "홋카이도", "level": "중급", "clues": ["부타동 원조", "반에이 경마", "롯카테이 본점"], "options": ["오비히로", "후라노", "굿찬초", "도야코"], "ans": 0, "exp": "도카치 평야의 중심지로 숯불 돼지고기 덮밥과 디저트 천국입니다.", "tip": "전 세계 유일의 썰매 경마(반에이) 체험 가능"}, {"id": "hk-kushiro", "region": "홋카이도", "level": "매니아", "clues": ["두루미 습원", "노로코 열차", "로바타야키 발상지"], "options": ["구시로", "노보리베쓰", "오비히로", "아바시리"], "ans": 0, "exp": "안개 낀 구시로 습원과 해산물 숯불구이 원조로 알려진 동부 항구입니다.", "tip": "겨울철 두루미 관찰과 여름 피서지로 인기"}, {"id": "hk-wakkanai", "region": "홋카이도", "level": "매니아", "clues": ["소야곶 최북단", "사할린 조망", "북방방파제 돔"], "options": ["왓카나이", "구시로", "하코다테", "비에이"], "ans": 0, "exp": "일본 본토 최북단 도시로 맑은 날 라페루즈 해협 너머 사할린이 보입니다.", "tip": "삿포로에서 국내선 또는 특급 소야 이용"}, {"id": "hk-abashiri", "region": "홋카이도", "level": "고급", "clues": ["오호츠크 유빙선", "옛 감옥 박물관", "시레토코 관문"], "options": ["아바시리", "오타루", "후라노", "굿찬초"], "ans": 0, "exp": "겨울 유빙 쇄빙선 오로라호와 감옥 역사관으로 유명한 동북부 도시입니다.", "tip": "2월 유빙 성수기엔 예약 필수"}, {"id": "th-aomori", "region": "도호쿠", "level": "중급", "clues": ["네부타 축제", "사과 천국", "아스팜 삼각빌딩"], "options": ["아오모리", "아이즈와카마쓰", "뉴토 온천", "가쿠노다테"], "ans": 0, "exp": "거대 등불 축제와 일본 최대 사과 산지로 유명한 혼슈 최북단 현청입니다.", "tip": "인천 직항 운항 · 겨울 설경과 히로사키 연계"}, {"id": "th-hirosaki", "region": "도호쿠", "level": "중급", "clues": ["겹벚꽃 해자", "히로사키성", "애플파이 지도"], "options": ["히로사키", "아오모리", "아키타", "히라이즈미"], "ans": 0, "exp": "벚꽃 잎이 해자를 메우는 ‘하나이카다’로 손꼽히는 성하마을입니다.", "tip": "아오모리에서 JR로 약 40~50분"}, {"id": "th-kakunodate", "region": "도호쿠", "level": "고급", "clues": ["무사 저택 거리", "수양벚꽃", "미치노쿠 소교토"], "options": ["가쿠노다테", "모리오카", "센다이", "아이즈와카마쓰"], "ans": 0, "exp": "아키타현의 검은 담장 무사 가옥이 그대로 남은 고즈넉한 소도시입니다.", "tip": "아키타 신칸센 정차 · 가을 단풍도 절경"}, {"id": "th-akita", "region": "도호쿠", "level": "고급", "clues": ["간토 등불축제", "기리탄포 전골", "아키타견"], "options": ["아키타", "야마가타", "마쓰시마", "아오모리"], "ans": 0, "exp": "쌀밥 꼬치 전골과 벼 이삭 모양의 장대 등불 축제로 알려진 동해안 도시입니다.", "tip": "오가 반도 나마하게와 묶기 좋음"}, {"id": "th-morioka", "region": "도호쿠", "level": "중급", "clues": ["완코소바", "냉면·자장면", "3대 면요리"], "options": ["모리오카", "뉴토 온천", "히로사키", "아키타"], "ans": 0, "exp": "NYT ‘꼭 가봐야 할 여행지’ 선정 이후 뜬 이와테현의 여유로운 도시입니다.", "tip": "도쿄에서 신칸센 약 2시간 15분"}, {"id": "th-hiraizumi", "region": "도호쿠", "level": "매니아", "clues": ["주손지 곤지키도", "황금 불당", "세계유산 정원"], "options": ["히라이즈미", "가쿠노다테", "모리오카", "야마가타"], "ans": 0, "exp": "오슈 후지와라 씨의 황금 불교 문화가 남은 이와테현의 작은 마을입니다.", "tip": "모리오카·센다이 중간 신칸센 연계"}, {"id": "th-sendai", "region": "도호쿠", "level": "초보", "clues": ["소혀 우설구이", "마쓰시마 만", "다나바타 축제"], "options": ["센다이", "히라이즈미", "아이즈와카마쓰", "뉴토 온천"], "ans": 0, "exp": "규탄(우설)과 풋콩 셰이크 즌다로 사랑받는 도호쿠 최대 도시입니다.", "tip": "근교 마쓰시마는 일본 3경 중 하나"}, {"id": "th-yamagata", "region": "도호쿠", "level": "중급", "clues": ["자오 스노우몬스터", "긴잔 온천", "사쿠란보 체리"], "options": ["야마가타", "마쓰시마", "아오모리", "가쿠노다테"], "ans": 0, "exp": "수빙(스노우몬스터)과 목조 가스등 온천 마을이 있는 눈의 고장입니다.", "tip": "긴잔 온천은 당일 셔틀/숙박 예약 필수"}, {"id": "th-aizuwakamatsu", "region": "도호쿠", "level": "고급", "clues": ["쓰루가성 붉은 기와", "백호대 비극", "오우치주쿠 관문"], "options": ["아이즈와카마쓰", "히로사키", "아키타", "히라이즈미"], "ans": 0, "exp": "붉은 기와 성과 사무라이 역사가 고스란히 남은 후쿠시마 서부 도시입니다.", "tip": "초가집 마을 오우치주쿠까지 차로 약 40분"}, {"id": "th-matsushima", "region": "도호쿠", "level": "초보", "clues": ["일본 3경 섬들", "유람선 투어", "굴구이"], "options": ["마쓰시마", "모리오카", "센다이", "아이즈와카마쓰"], "ans": 0, "exp": "소나무 덮인 260여 개 작은 섬이 바다에 떠 있는 센다이 근교 명소입니다.", "tip": "센다이역에서 JR 센세키선 약 40분"}, {"id": "th-nyuto", "region": "도호쿠", "level": "매니아", "clues": ["츠루노유 유백색 탕", "눈 속 노천혼탕", "너도밤나무 숲"], "options": ["뉴토 온천", "야마가타", "마쓰시마", "히로사키"], "ans": 0, "exp": "아키타 깊은 산속 7개 비탕 료칸이 모인 전설의 설경 온천지입니다.", "tip": "순환 패스 ‘유메구리첩’으로 여러 탕 이용"}, {"id": "kt-nikko", "region": "간토", "level": "초보", "clues": ["도쇼구 황금 사당", "게곤 폭포", "이로하자카 커브"], "options": ["닛코", "가마쿠라", "가와고에", "아타미"], "ans": 0, "exp": "도쿠가와 이에야스를 모신 화려한 사당과 단풍 산악 도로가 압권입니다.", "tip": "도쿄 아사쿠사에서 도부 특급 약 1시간 50분"}, {"id": "kt-kamakura", "region": "간토", "level": "초보", "clues": ["에노덴 해안열차", "슬램덩크 건널목", "청동 대불"], "options": ["가마쿠라", "구사쓰", "지치부", "나리타"], "ans": 0, "exp": "바다 옆을 달리는 녹색 전철과 대불, 수국 사찰로 사랑받는 근교 도시입니다.", "tip": "에노시마까지 1일 패스로 함께 돌기"}, {"id": "kt-hakone", "region": "간토", "level": "초보", "clues": ["아시노코 해적선", "오와쿠다니 검은 달걀", "료칸 노천탕"], "options": ["하코네", "미토", "조시", "닛코"], "ans": 0, "exp": "날씨가 맑으면 후지산과 붉은 도리이가 한눈에 들어오는 온천 휴양지입니다.", "tip": "신주쿠 오다큐 로망스카 직통 약 1시간 25분"}, {"id": "kt-kawagoe", "region": "간토", "level": "초보", "clues": ["작은 에도", "종루 도키노카네", "고구마 디저트"], "options": ["가와고에", "우쓰노미야", "가마쿠라", "구사쓰"], "ans": 0, "exp": "에도 시대 흙담 창고 거리가 남아 있는 사이타마현의 당일치기 명소입니다.", "tip": "이케부쿠로에서 도부도조선 급행 약 30분"}, {"id": "kt-kusatsu", "region": "간토", "level": "중급", "clues": ["유바타케 온천밭", "유모미 나무판 휘젓기", "강산성 온천수"], "options": ["구사쓰", "하코네", "아타미", "미토"], "ans": 0, "exp": "일본 3대 명천 중 하나로 마을 한가운데 김이 모락모락 나는 유바타케가 상징입니다.", "tip": "군마현 산속 · 신주쿠 고속버스 약 4시간"}, {"id": "kt-atami", "region": "간토", "level": "중급", "clues": ["해변 불꽃놀이", "레트로 온천 상점가", "신칸센 45분"], "options": ["아타미", "지치부", "나리타", "우쓰노미야"], "ans": 0, "exp": "도쿄에서 신칸센으로 45분이면 닿는 시즈오카현의 레트로 해안 온천지입니다.", "tip": "연중 여러 차례 열리는 해상 불꽃축제 인기"}, {"id": "kt-chichibu", "region": "간토", "level": "고급", "clues": ["꽃잔디 언덕", "밤 축제 야타이", "아노하나 배경"], "options": ["지치부", "조시", "닛코", "하코네"], "ans": 0, "exp": "히쓰지야마 공원 시바자쿠라와 전통 수레 축제로 유명한 사이타마 산악 도시입니다.", "tip": "이케부쿠로에서 세이부 라뷰 특급 약 1시간 20분"}, {"id": "kt-mito", "region": "간토", "level": "고급", "clues": ["가이라쿠엔 매화", "낫토 원조", "일본 3대 정원"], "options": ["미토", "가마쿠라", "가와고에", "아타미"], "ans": 0, "exp": "봄철 3천 그루 매화가 만개하는 가이라쿠엔과 낫토로 유명한 이바라키 중심지입니다.", "tip": "도쿄 우에노에서 특급 히타치 약 1시간 10분"}, {"id": "kt-narita", "region": "간토", "level": "초보", "clues": ["산도 장어덮밥", "신쇼지 사찰", "공항 옆 옛 거리"], "options": ["나리타", "구사쓰", "지치부", "조시"], "ans": 0, "exp": "공항 환승이나 출국 전후 반나절 산책하기 좋은 지바현의 전통 문전 마을입니다.", "tip": "나리타 공항에서 전철로 약 10분"}, {"id": "kt-choshi", "region": "간토", "level": "매니아", "clues": ["이누보사키 등대", "간장 공장 투어", "로컬 조시 전철"], "options": ["조시", "미토", "우쓰노미야", "가마쿠라"], "ans": 0, "exp": "태평양 일출 명소와 적자 위기를 젖은 전병(누레센베이)으로 넘긴 전철로 유명합니다.", "tip": "지바현 최동단 · 당일치기 레트로 여행"}, {"id": "kt-utsunomiya", "region": "간토", "level": "중급", "clues": ["교자 만두 성지", "오야 채석장 동굴", "재즈의 도시"], "options": ["우쓰노미야", "닛코", "하코네", "구사쓰"], "ans": 0, "exp": "도시 전체가 군만두 맛집 투어 성지인 도치기현의 현청 소재지입니다.", "tip": "닛코 가는 길에 들러 교자 먹기 딱 좋음"}, {"id": "cb-takayama", "region": "주부", "level": "초보", "clues": ["히다규 스시", "아침 시장", "시라카와고 관문"], "options": ["다카야마", "니가타", "이즈", "이누야마"], "ans": 0, "exp": "검은 목조 가옥 거리(산마치스지)와 사케 양조장이 줄선 알프스 소도시입니다.", "tip": "나고야 특급 히다 약 2시간 20분"}, {"id": "cb-shirakawago", "region": "주부", "level": "초보", "clues": ["합장형 초가집", "겨울 라이트업", "세계문화유산"], "options": ["시라카와고", "시즈오카", "구조하치만", "나가노"], "ans": 0, "exp": "폭설을 견디는 세모 지붕 가쇼즈쿠리 마을이 그림처럼 펼쳐집니다.", "tip": "다카야마·가나자와에서 고속버스 약 50~75분"}, {"id": "cb-kanazawa", "region": "주부", "level": "초보", "clues": ["겐로쿠엔 정원", "금박 아이스크림", "히가시 찻집 거리"], "options": ["가나자와", "가가 온천", "노자와 온천", "시라카와고"], "ans": 0, "exp": "‘작은 교토’라 불리는 이시카와현의 품격 있는 성하마을입니다.", "tip": "호쿠리쿠 신칸센 정차 · 도보·버스로 동선 편리"}, {"id": "cb-matsumoto", "region": "주부", "level": "중급", "clues": ["까마귀성 천수각", "구사마 야요이 고향", "일본 알프스 배경"], "options": ["마쓰모토", "다카야마", "가나자와", "게로"], "ans": 0, "exp": "검은 외벽의 국보 마쓰모토성과 물방울 예술가 구사마 야요이 미술관이 있습니다.", "tip": "나고야·신주쿠에서 특급 열차 직결"}, {"id": "cb-karuizawa", "region": "주부", "level": "초보", "clues": ["구름못 연못", "아울렛 쇼핑", "도쿄인 별장지"], "options": ["가루이자와", "마쓰모토", "도야마", "니가타"], "ans": 0, "exp": "여름 피서지와 단풍 숲, 자전거 산책로로 사랑받는 나가노현 고급 휴양지입니다.", "tip": "도쿄역에서 신칸센 약 1시간 10분"}, {"id": "cb-gero", "region": "주부", "level": "중급", "clues": ["일본 3대 명천", "피부 보습 탕", "히다강 온천가"], "options": ["게로", "후쿠이", "가와구치코", "시즈오카"], "ans": 0, "exp": "구사쓰·아리마와 함께 일본 3대 명천으로 꼽히는 기후현의 전통 온천지입니다.", "tip": "나고야에서 특급 히다 약 1시간 30분"}, {"id": "cb-toyama", "region": "주부", "level": "중급", "clues": ["알펜루트 설벽", "흰새우 초밥", "세계에서 가장 예쁜 스타벅스"], "options": ["도야마", "이즈", "이누야마", "가가 온천"], "ans": 0, "exp": "다테야마 연봉을 등진 유리 공예의 도시이자 호쿠리쿠 해산물 강자입니다.", "tip": "운하 공원 스타벅스 야경이 특히 유명"}, {"id": "cb-fukui", "region": "주부", "level": "고급", "clues": ["공룡 박물관", "도진보 해안 절벽", "에치젠 대게"], "options": ["후쿠이", "구조하치만", "나가노", "다카야마"], "ans": 0, "exp": "일본 최대 공룡 화석 산지이자 웅장한 주상절리 절벽이 있는 동해안 현입니다.", "tip": "호쿠리쿠 신칸센 연장 개통으로 접근성 향상"}, {"id": "cb-niigata", "region": "주부", "level": "중급", "clues": ["고시히카리 쌀", "폰슈칸 사케 자판기", "사도섬 배편"], "options": ["니가타", "노자와 온천", "시라카와고", "마쓰모토"], "ans": 0, "exp": "500엔에 지역 사케 5잔을 시음하는 폰슈칸과 밥맛으로 유명한 쌀의 고장입니다.", "tip": "조에쓰 신칸센 도쿄에서 약 2시간"}, {"id": "cb-kawaguchiko", "region": "주부", "level": "초보", "clues": ["거꾸로 후지산", "오이시 공원", "붉은 5층 탑 뷰"], "options": ["가와구치코", "가나자와", "가루이자와", "도야마"], "ans": 0, "exp": "후지 5호 중 접근성이 가장 좋아 사계절 후지산 사진 성지로 꼽힙니다.", "tip": "신주쿠 고속버스 약 1시간 45분"}, {"id": "cb-izu", "region": "주부", "level": "고급", "clues": ["이즈의 무희", "슈젠지 대나무 숲", "와사비 농장"], "options": ["이즈", "게로", "후쿠이", "가와구치코"], "ans": 0, "exp": "가와바타 야스나리 소설의 무대이자 온천·해변·고택이 어우러진 반도입니다.", "tip": "도쿄에서 특급 오도리코호 직통"}, {"id": "cb-shizuoka", "region": "주부", "level": "중급", "clues": ["녹차 밭 뷰", "후지산 전망", "건담 프라모델 수도"], "options": ["시즈오카", "니가타", "이즈", "구조하치만"], "ans": 0, "exp": "일본 녹차 생산량 1위이자 반다이 공장·검은 오뎅으로 개성이 뚜렷합니다.", "tip": "인천 직항 운항 · 도카이도 신칸센 정차"}, {"id": "cb-inuyama", "region": "주부", "level": "고급", "clues": ["현존 최고 천수각", "성하마을 꼬치거리", "하트 에마 신사"], "options": ["이누야마", "시즈오카", "가가 온천", "노자와 온천"], "ans": 0, "exp": "나고야 근교 30분 거리, 목조 옛 천수각과 먹거리 골목이 아기자기합니다.", "tip": "나고야 메이테쓰선 약 25~30분"}, {"id": "cb-gujohachiman", "region": "주부", "level": "매니아", "clues": ["식품 모형 원조", "맑은 수로 마을", "철야 춤 축제"], "options": ["구조하치만", "나가노", "다카야마", "가나자와"], "ans": 0, "exp": "식당 앞 플라스틱 음식 모형의 60% 이상이 여기서 만들어지는 물의 마을입니다.", "tip": "기후현 내륙 · 다카야마 가는 길목"}, {"id": "cb-kaga", "region": "주부", "level": "고급", "clues": ["야마나카 계곡 산책", "구타니야키 도자기", "호쿠리쿠 온천향"], "options": ["가가 온천", "시라카와고", "마쓰모토", "게로"], "ans": 0, "exp": "이시카와현 남부에 모여 있는 4개 온천마을과 화려한 도자기 고장입니다.", "tip": "가나자와·후쿠이 사이 신칸센 정차"}, {"id": "cb-nagano", "region": "주부", "level": "중급", "clues": ["젠코지 사찰", "눈 속 온천 원숭이", "도호쿠 아닌 알프스"], "options": ["나가노", "가루이자와", "도야마", "니가타"], "ans": 0, "exp": "국보 젠코지와 지고쿠다니 야생 원숭이 온천이 대표 코스입니다.", "tip": "도쿄에서 호쿠리쿠 신칸센 약 1시간 30분"}, {"id": "cb-nozawa", "region": "주부", "level": "매니아", "clues": ["13개 무료 공동탕", "나물 절임 노자와나", "스키·온천 마을"], "options": ["노자와 온천", "후쿠이", "가와구치코", "시즈오카"], "ans": 0, "exp": "마을 주민과 여행객이 함께 쓰는 전통 온천 13곳이 골목마다 숨어 있습니다.", "tip": "겨울엔 스키·보드, 여름엔 트레킹 명소"}, {"id": "ks-uji", "region": "간사이", "level": "초보", "clues": ["말차 디저트 성지", "뵤도인 봉황당", "10엔 동전 속 건축"], "options": ["우지", "와카야마", "나라", "히메지"], "ans": 0, "exp": "교토 남쪽의 진한 녹차·말차 본고장으로, 10엔 동전 뒷면 사찰이 여기 있습니다.", "tip": "교토역에서 JR 나라선 쾌속 약 17분"}, {"id": "ks-nara", "region": "간사이", "level": "초보", "clues": ["사슴 공원", "도다이지 목조 대불", "고대 수도"], "options": ["나라", "고베", "기노사키", "고야산"], "ans": 0, "exp": "전병을 주면 고개를 숙이는 사슴과 세계 최대급 목조 불전으로 유명합니다.", "tip": "오사카·교토에서 긴테쓰 약 35~40분"}, {"id": "ks-kobe", "region": "간사이", "level": "초보", "clues": ["고베규 스테이크", "기타노 이진칸", "하버랜드 야경"], "options": ["고베", "아리마 온천", "시라하마", "이네"], "ans": 0, "exp": "서양식 언덕 주택과 항구 야경, 육즙 가득한 소고기가 상징인 도시입니다.", "tip": "오사카 우메다에서 한신/한큐 약 30분"}, {"id": "ks-himeji", "region": "간사이", "level": "초보", "clues": ["백로성 세계유산", "일본 1위 흰 성", "고코엔 정원"], "options": ["히메지", "아마노하시다테", "히코네", "와카야마"], "ans": 0, "exp": "눈부신 백색 회벽의 국보 히메지성이 전쟁 피해 없이 온전히 남아 있습니다.", "tip": "고베·오카야마 사이 신칸센/JR 쾌속 정차"}, {"id": "ks-kinosaki", "region": "간사이", "level": "중급", "clues": ["유카타·나막신 산책", "7개 외탕 순례", "겨울 대게"], "options": ["기노사키", "이세", "오하라", "나라"], "ans": 0, "exp": "‘마을 전체가 하나의 여관’ 콘셉트로 7개 대중 온천을 걸어 도는 곳입니다.", "tip": "오사카·교토 특급 열차 약 2시간 35분"}, {"id": "ks-arima", "region": "간사이", "level": "초보", "clues": ["금탕·은탕", "일본 3대 고온천", "고베 롯코산 너머"], "options": ["아리마 온천", "우지", "고베", "기노사키"], "ans": 0, "exp": "철분 섞인 붉은 금탕과 탄산 은탕이 어우러진 도요토미 히데요시 애용 온천입니다.", "tip": "고베 산노미야에서 버스/전철 약 30~40분"}, {"id": "ks-koyasan", "region": "간사이", "level": "고급", "clues": ["템플스테이 슈쿠보", "오쿠노인 삼나무 숲", "불교 성지"], "options": ["고야산", "히메지", "아리마 온천", "아마노하시다테"], "ans": 0, "exp": "와카야마 해발 800m 산 위에 사찰 100여 곳이 모인 신비로운 성지입니다.", "tip": "오사카 난바에서 난카이 전철+케이블카 약 2시간"}, {"id": "ks-shirahama", "region": "간사이", "level": "중급", "clues": ["하얀 석영 모래해변", "바다 노천탕 사키노유", "판다 어드벤처월드"], "options": ["시라하마", "고야산", "이네", "이세"], "ans": 0, "exp": "간사이의 대표 남쪽 해변 리조트로 파도 소리 들으며 온천을 즐깁니다.", "tip": "오사카에서 특급 구로시오 약 2시간 15분"}, {"id": "ks-amanohashidate", "region": "간사이", "level": "중급", "clues": ["거꾸로 보는 소나무길", "일본 3경 사주", "북부 교토"], "options": ["아마노하시다테", "히코네", "와카야마", "우지"], "ans": 0, "exp": "3.6km 길이의 소나무 모래띠를 가랑이 사이로 거꾸로 보는 명승지입니다.", "tip": "교토역에서 특급 하시다테 직통 약 2시간"}, {"id": "ks-ine", "region": "간사이", "level": "매니아", "clues": ["바다 위 수상가옥 후나야", "조용한 어촌 만", "유람선 갈매기"], "options": ["이네", "오하라", "나라", "히메지"], "ans": 0, "exp": "1층이 배 차고인 수상가옥 230여 채가 만을 따라 늘어선 절경 마을입니다.", "tip": "아마노하시다테에서 노선버스 약 55분"}, {"id": "ks-hikone", "region": "간사이", "level": "고급", "clues": ["국보 히코네성", "비와호 전망", "히코냥 캐릭터"], "options": ["히코네", "고베", "기노사키", "고야산"], "ans": 0, "exp": "일본 최대 호수 비와호 동쪽에 자리한 아담하고 정겨운 성하마을입니다.", "tip": "교토역에서 JR 신쾌속 약 50분"}, {"id": "ks-ise", "region": "간사이", "level": "고급", "clues": ["이세 신궁", "오카게 요코초 옛 거리", "아카후쿠 떡"], "options": ["이세", "아리마 온천", "시라하마", "이네"], "ans": 0, "exp": "일본 최고 격식의 신사와 에도 시대풍 먹거리 거리가 이어진 미에현 도시입니다.", "tip": "오사카 난바에서 긴테쓰 특급 시마카제 인기"}, {"id": "ks-wakayama", "region": "간사이", "level": "중급", "clues": ["고양이 역장 다마", "구로시오 참치 해체쇼", "와카야마성"], "options": ["와카야마", "아마노하시다테", "히코네", "오하라"], "ans": 0, "exp": "기시역 고양이 역장과 신선한 어시장으로 소소한 재미가 넘치는 항구입니다.", "tip": "간사이 공항에서 약 40분 거리로 진입 편리"}, {"id": "ks-ohara", "region": "간사이", "level": "고급", "clues": ["이끼 정원 산젠인", "시골 온천 료칸", "교토 북부 산마을"], "options": ["오하라", "이세", "우지", "고베"], "ans": 0, "exp": "북적이는 교토 도심을 벗어나 단풍과 이끼 정원을 걷는 조용한 마을입니다.", "tip": "교토역에서 버스로 약 1시간"}, {"id": "cg-kurashiki", "region": "주고쿠", "level": "초보", "clues": ["흰 회벽 창고", "버드나무 수로", "데님 청바지 거리"], "options": ["구라시키", "마쓰에", "하기", "오카야마"], "ans": 0, "exp": "비칸 지구 창고 거리와 고지마 청바지 스트리트가 어우러진 오카야마 소도시입니다.", "tip": "오카야마역에서 JR 약 17분"}, {"id": "cg-okayama", "region": "주고쿠", "level": "초보", "clues": ["복숭아 모모타로", "고라쿠엔 정원", "검은 까마귀성"], "options": ["오카야마", "시모노세키", "오노미치", "구레"], "ans": 0, "exp": "맑은 날이 많아 ‘맑음의 나라’로 불리며 과일 디저트가 풍부합니다.", "tip": "오사카~히로시마 중간 신칸센 교통 허브"}, {"id": "cg-onomichi", "region": "주고쿠", "level": "중급", "clues": ["고양이 언덕길", "시마나미 해도", "세토내해 자전거"], "options": ["오노미치", "미야지마", "이와쿠니", "마쓰에"], "ans": 0, "exp": "비탈길 고양이 골목과 6개 섬 자전거 종주 출발점으로 사랑받습니다.", "tip": "히로시마에서 JR/신칸센 연계"}, {"id": "cg-miyajima", "region": "주고쿠", "level": "초보", "clues": ["바다 위 붉은 도리이", "이쓰쿠시마 신사", "단풍빵 모미지만주"], "options": ["미야지마", "돗토리", "이즈모", "시모노세키"], "ans": 0, "exp": "밀물 때 물 위에 떠 보이는 붉은 대도리이가 상징인 일본 3경입니다.", "tip": "히로시마에서 전철+페리 약 45분"}, {"id": "cg-kure", "region": "주고쿠", "level": "고급", "clues": ["야마토 박물관", "잠수함 정박지", "해군 카레"], "options": ["구레", "하기", "구라시키", "오노미치"], "ans": 0, "exp": "근대 조선·해군 역사와 이리부두 전망대 잠수함 뷰가 인상적인 항구입니다.", "tip": "히로시마역에서 JR 쾌속 약 35분"}, {"id": "cg-iwakuni", "region": "주고쿠", "level": "고급", "clues": ["5개 아치 목조다리 긴타이교", "백사 서식지", "산 위 성 로프웨이"], "options": ["이와쿠니", "오카야마", "미야지마", "돗토리"], "ans": 0, "exp": "못을 쓰지 않고 짠 5연 아치 목조 다리 긴타이교로 유명한 야마구치 동부입니다.", "tip": "히로시마에서 당일치기 약 1시간"}, {"id": "cg-tottori", "region": "주고쿠", "level": "초보", "clues": ["일본 최대 해안 사구", "낙타 체험", "모래 미술관"], "options": ["돗토리", "구레", "마쓰에", "하기"], "ans": 0, "exp": "동해 바람이 빚은 거대한 모래언덕과 명탐정 코난 공항이 있는 곳입니다.", "tip": "요나고 연계 또는 오사카 특급 열차"}, {"id": "cg-matsue", "region": "주고쿠", "level": "고급", "clues": ["국보 마쓰에성", "신지코 호수 노을", "호리카와 유람선"], "options": ["마쓰에", "이즈모", "시모노세키", "오카야마"], "ans": 0, "exp": "일본에 12개만 남은 현존 천수각과 해자 뱃놀이가 있는 물의 도시입니다.", "tip": "요나고 공항에서 버스/전철 약 45분"}, {"id": "cg-izumo", "region": "주고쿠", "level": "고급", "clues": ["신화의 나라 대사", "거대 금줄 시메나와", "인연 기원 성지"], "options": ["이즈모", "구라시키", "오노미치", "구레"], "ans": 0, "exp": "일본 전국의 신들이 10월에 모인다는 이즈모 타이샤가 자리한 성지입니다.", "tip": "마쓰에에서 이치바타 전철로 이동"}, {"id": "cg-hagi", "region": "주고쿠", "level": "매니아", "clues": ["메이지 유신 성하마을", "흰 흙담 골목", "하기야키 도자기"], "options": ["하기", "미야지마", "이와쿠니", "마쓰에"], "ans": 0, "exp": "에도 시대 골목과 요시다 쇼인의 유적이 고스란히 남은 야마구치 북부입니다.", "tip": "렌터카로 아키요시다이 동굴과 연계 추천"}, {"id": "cg-shimonoseki", "region": "주고쿠", "level": "초보", "clues": ["가라토 초밥 시장", "복어 요리 본고장", "간몬 해협"], "options": ["시모노세키", "돗토리", "이즈모", "구라시키"], "ans": 0, "exp": "부산에서 부관훼리로 바로 닿는 복어·초밥·역사 도시입니다.", "tip": "기타큐슈 모지코와 배로 5분 거리"}, {"id": "sk-takamatsu", "region": "시코쿠", "level": "초보", "clues": ["사누키 우동", "리쓰린 공원", "나오시마 배편"], "options": ["다카마쓰", "고치", "나오시마", "마쓰야마"], "ans": 0, "exp": "아침부터 우동 투어를 돌고 세토내해 예술 섬으로 떠나는 대표 소도시입니다.", "tip": "인천 직항 약 1시간 45분"}, {"id": "sk-naoshima", "region": "시코쿠", "level": "초보", "clues": ["빨간·노란 호박", "지추 미술관", "현대미술의 섬"], "options": ["나오시마", "쇼도시마", "우치코", "고치"], "ans": 0, "exp": "쿠사마 야요이의 호박과 안도 다다오 건축이 어우러진 예술 섬입니다.", "tip": "다카마쓰항에서 페리 약 50분"}, {"id": "sk-shodoshima", "region": "시코쿠", "level": "중급", "clues": ["올리브 공원 빗자루", "간장 양조장 마을", "엔젤 로드 바닷길"], "options": ["쇼도시마", "도쿠시마", "이야 계곡", "나오시마"], "ans": 0, "exp": "‘마녀배달부 키키’ 인증샷과 썰물 때 열리는 모래길로 인기인 섬입니다.", "tip": "다카마쓰항 페리 약 1시간"}, {"id": "sk-matsuyama", "region": "시코쿠", "level": "초보", "clues": ["도고 온천 본관", "귤 주스 수도꼭지", "도련님 열차"], "options": ["마쓰야마", "다카마쓰", "쇼도시마", "도쿠시마"], "ans": 0, "exp": "‘센과 치히로’ 모티브 온천과 미칸(귤)이 상징인 에히메현 도시입니다.", "tip": "인천 직항 약 1시간 30분"}, {"id": "sk-uchiko", "region": "시코쿠", "level": "매니아", "clues": ["목조 가부키 극장", "흰 회벽 상가거리", "일본 전통 촛불"], "options": ["우치코", "마쓰야마", "고치", "다카마쓰"], "ans": 0, "exp": "에히메현 내륙에 숨어 있는 시간 멈춘 듯한 에도·메이지 시대 상인 마을입니다.", "tip": "마쓰야마역에서 특급 약 25분"}, {"id": "sk-tokushima", "region": "시코쿠", "level": "고급", "clues": ["아와오도리 춤 축제", "나루토 소용돌이", "도쿠시마 라멘"], "options": ["도쿠시마", "이야 계곡", "나오시마", "마쓰야마"], "ans": 0, "exp": "바다에 생기는 거대한 소용돌이와 흥겨운 여름 춤 축제로 유명한 곳입니다.", "tip": "오사카 간사이 방면 버스 접근 편리"}, {"id": "sk-kochi", "region": "시코쿠", "level": "중급", "clues": ["가쓰오 타타키 짚불구이", "히로메 시장 낮술", "사카모토 료마"], "options": ["고치", "쇼도시마", "우치코", "이야 계곡"], "ans": 0, "exp": "짚불에 그을린 가다랑어 회와 흥겨운 실내 시장 문화가 살아 있는 남쪽 도시입니다.", "tip": "시만토강 침하교 드라이브와 묶기 좋음"}, {"id": "sk-iya", "region": "시코쿠", "level": "매니아", "clues": ["칡덩굴 출렁다리", "일본 3대 비경", "절벽 위 오줌싸개 상"], "options": ["이야 계곡", "도쿠시마", "다카마쓰", "쇼도시마"], "ans": 0, "exp": "안개 낀 깊은 협곡에 덩굴 다리가 걸린 시코쿠 한가운데의 비경 마을입니다.", "tip": "렌터카 또는 오보케역 연계 투어 추천"}, {"id": "ky-nagasaki", "region": "규슈·오키나와", "level": "초보", "clues": ["나비부인", "군함도", "오우라 천주당"], "options": ["나가사키", "오무라", "다쿠", "야나가와"], "ans": 0, "exp": "푸치니 오페라 배경인 글로버 가든, 근대 탄광섬 하시마, 국보 오우라 천주당이 모두 나가사키의 상징입니다.", "tip": "노면전차 1일권으로 언덕·항구 동선 깔끔"}, {"id": "ky-ureshino", "region": "규슈·오키나와", "level": "중급", "clues": ["3대 미인 온천", "온천 두부", "우레시노 녹차"], "options": ["우레시노", "아리타", "유후인", "히타"], "ans": 0, "exp": "매끈한 온천수에 녹아내리는 유도후와 녹차로 유명한 사가현 소도시입니다.", "tip": "니시큐슈 신칸센 우레시노온센역 정차"}, {"id": "ky-omura", "region": "규슈·오키나와", "level": "고급", "clues": ["바다 위 인공섬 공항", "겹벚꽃 공원", "닫힌 내해 만"], "options": ["오무라", "벳푸", "구로카와", "히라도"], "ans": 0, "exp": "세계 최초의 본격 해상 공항(나가사키 공항)이 자리한 조용한 관문 도시입니다.", "tip": "공항→JR 오무라역 버스 약 15분"}, {"id": "ky-takeo", "region": "규슈·오키나와", "level": "중급", "clues": ["츠타야 시립도서관", "붉은 온천 누문", "릴레이 카모메"], "options": ["다케오", "아소", "모지코", "이부스키"], "ans": 0, "exp": "스타벅스 들어선 도서관과 1,300년 온천으로 뜬 사가현 소도시입니다.", "tip": "하카타역에서 특급 약 1시간"}, {"id": "ky-taku", "region": "규슈·오키나와", "level": "매니아", "clues": ["공자 사당 세이뵤", "사가현 중앙 분지", "한적한 골프장"], "options": ["다쿠", "가고시마", "다카치호", "미야코지마"], "ans": 0, "exp": "1708년 지어진 유교 사당 다쿠 세이뵤가 있는 사가현의 조용한 소도시입니다.", "tip": "JR 가라쓰선 다쿠역 하차 · 사가시 30분"}, {"id": "ky-arita", "region": "규슈·오키나와", "level": "고급", "clues": ["일본 백자 발상지", "도자기 축제 시장", "이삼평 비석"], "options": ["아리타", "이시가키", "나가사키", "오무라"], "ans": 0, "exp": "400년 역사의 도자기 공방과 도조 이삼평의 흔적이 남은 사가현 마을입니다.", "tip": "다케오 온천에서 JR 약 20분"}, {"id": "ky-yanagawa", "region": "규슈·오키나와", "level": "중급", "clues": ["뱃사공 수로 뱃놀이", "찐 장어덮밥", "규슈의 베네치아"], "options": ["야나가와", "우레시노", "다케오", "아리타"], "ans": 0, "exp": "성하마을 수로 뱃놀이와 우나기 세이로무시 코스가 정석입니다.", "tip": "텐진 니시테쓰 특급 약 50분"}, {"id": "ky-yufuin", "region": "규슈·오키나와", "level": "초보", "clues": ["긴린코 물안개", "유노쓰보 상점가", "유후인노모리 열차"], "options": ["유후인", "다쿠", "야나가와", "히타"], "ans": 0, "exp": "한국인에게 가장 사랑받는 규슈의 아기자기한 온천 소도시입니다.", "tip": "아침 일찍 긴린코 물안개 산책 추천"}, {"id": "ky-beppu", "region": "규슈·오키나와", "level": "초보", "clues": ["지옥 온천 순례", "가마솥 푸딩", "온천 연기 마을"], "options": ["벳푸", "유후인", "구로카와", "히라도"], "ans": 0, "exp": "일본 최대 용출량의 온천 도시로 붉고 푸른 지옥 연못이 장관입니다.", "tip": "유후인과 버스로 약 50분 거리"}, {"id": "ky-hita", "region": "규슈·오키나와", "level": "중급", "clues": ["진격의 거인 고향", "마메다마치 옛 거리", "삿포로 맥주 공장"], "options": ["히타", "아소", "모지코", "이부스키"], "ans": 0, "exp": "소교토 골목과 진격의 거인 댐 동상·뮤지엄을 품은 오이타 내륙 도시입니다.", "tip": "하카타 특급·고속버스 약 1시간 15분"}, {"id": "ky-kurokawa", "region": "규슈·오키나와", "level": "중급", "clues": ["나무 입욕 마패", "계곡 노천탕 3곳", "전통 료칸 30채"], "options": ["구로카와", "가고시마", "다카치호", "미야코지마"], "ans": 0, "exp": "입욕 패스로 마을 노천탕을 골라 도는 구마모토 산속 온천지입니다.", "tip": "하카타·텐진 직행 고속버스 운행"}, {"id": "ky-aso", "region": "규슈·오키나와", "level": "초보", "clues": ["거대 칼데라 초원", "쿠사센리 말 목장", "활화산 분화구"], "options": ["아소", "이시가키", "나가사키", "오무라"], "ans": 0, "exp": "끝없이 펼쳐진 초원과 활화산이 맞닿아 있는 구마모토의 대자연입니다.", "tip": "구마모토·후쿠오카 버스/JR 연계"}, {"id": "ky-hirado", "region": "규슈·오키나와", "level": "매니아", "clues": ["네덜란드 상관", "붉은 대교", "교회와 사찰의 골목"], "options": ["히라도", "우레시노", "다케오", "아리타"], "ans": 0, "exp": "서양 무역의 첫 창구였던 나가사키 북서부 섬 도시입니다.", "tip": "사세보에서 버스/마쓰우라철도 연계"}, {"id": "ky-mojiko", "region": "규슈·오키나와", "level": "초보", "clues": ["레트로 벽돌 항구", "야키카레 구운 카레", "바나나 매대 발상지"], "options": ["모지코", "다쿠", "야나가와", "벳푸"], "ans": 0, "exp": "메이지·다이쇼 시대 서양식 건물이 늘어선 기타큐슈의 낭만 항구입니다.", "tip": "하카타에서 JR 쾌속 약 1시간 15분"}, {"id": "ky-kagoshima", "region": "규슈·오키나와", "level": "중급", "clues": ["활화산 사쿠라지마", "흑돼지 돈카츠", "센간엔 정원"], "options": ["가고시마", "유후인", "히타", "아소"], "ans": 0, "exp": "바다 건너 연기를 내뿜는 화산을 매일 바라보는 남규슈의 중심지입니다.", "tip": "인천 직항 운항 · 온천지 이부스키 연계"}, {"id": "ky-ibusuki", "region": "규슈·오키나와", "level": "고급", "clues": ["검은 모래 찜질", "나가사키바나 곶", "해변 화산열"], "options": ["이부스키", "구로카와", "히라도", "가고시마"], "ans": 0, "exp": "따뜻한 화산 모래 속에 누워 땀을 빼는 독특한 찜질 온천지입니다.", "tip": "가고시마 중앙역에서 특급 약 50분"}, {"id": "ky-takachiho", "region": "규슈·오키나와", "level": "중급", "clues": ["협곡 나룻배 폭포", "일본 신화 발상지", "밤 가구라 공연"], "options": ["다카치호", "모지코", "이부스키", "미야코지마"], "ans": 0, "exp": "깎아지른 주상절리 협곡 아래 보트를 젓는 미야자키의 신비로운 마을입니다.", "tip": "구마모토·후쿠오카 1일 투어 인기"}, {"id": "ky-ishigaki", "region": "규슈·오키나와", "level": "초보", "clues": ["가비라만 에메랄드 바다", "만타 가오리 스노클링", "오키나와 외딴섬"], "options": ["이시가키", "다카치호", "나가사키", "오무라"], "ans": 0, "exp": "일본 최남단 야에야마 제도의 관문으로 맑은 산호 바다가 압권입니다.", "tip": "인천 직항(시즌) 또는 나하 국내선 환승"}, {"id": "ky-miyako", "region": "규슈·오키나와", "level": "초보", "clues": ["미야코 블루 바다", "이라부 무료 대교", "산호초 드라이브"], "options": ["미야코지마", "우레시노", "다케오", "아리타"], "ans": 0, "exp": "강이 없어 흙탕물이 섞이지 않는 투명한 바다로 유명한 휴양 섬입니다.", "tip": "나하·도쿄 국내선 또는 직항 이용"}];
+
+const REGIONS = ["홋카이도", "도호쿠", "간토", "주부", "간사이", "주고쿠", "시코쿠", "규슈·오키나와"];
+function kstTodayStr() {
+  const now = new Date();
+  return new Date(now.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+function dayIndex(d) { return Math.floor(Date.parse(d + "T00:00:00Z") / 86400000); }
+
+const TODAY = kstTodayStr();
+const dIdx = dayIndex(TODAY);
+document.getElementById("todayLabel").textContent = `${TODAY} · 100개 도시 풀팩`;
+
+function getDailySet() {
+  const r1 = QUESTIONS.filter(q => q.region === "규슈·오키나와");
+  const r2 = QUESTIONS.filter(q => q.region === "홋카이도" || q.region === "도호쿠");
+  const r3 = QUESTIONS.filter(q => ["간토","주부","간사이","주고쿠","시코쿠"].includes(q.region));
+  const nagasaki = QUESTIONS.find(q => q.id === "ky-nagasaki");
+  const q1 = (TODAY === "2026-12-29" && nagasaki) ? nagasaki : r1[Math.abs(dIdx) % r1.length];
+  const q2 = r2[Math.abs(dIdx * 3 + 1) % r2.length];
+  const q3 = r3[Math.abs(dIdx * 5 + 2) % r3.length];
+  return [q1, q2, q3];
+}
+
+const dailySet = getDailySet();
+let currentStep = 0;
+
+function keyFor(qId) { return `jp100_ans_${qId}`; }
+function dailyKey(slot) { return `jp100_day_${TODAY}_${slot}`; }
+function loadSaved(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function saveVal(k, v) { try { localStorage.setItem(k, String(v)); } catch {} }
+
+function refreshStats() {
+  let correct = 0;
+  for (const q of QUESTIONS) {
+    const v = loadSaved(keyFor(q.id));
+    if (v !== null && Number(v) === q.ans) correct++;
+  }
+  document.getElementById("totalCorrect").textContent = `${correct}/${QUESTIONS.length}`;
+}
+
+function levelClass(lv) { return lv === "매니아" ? "pro" : lv === "고급" ? "high" : lv === "중급" ? "mid" : ""; }
+
+function shuffledOptions(q) {
+  let hash = 0;
+  for (let i = 0; i < q.id.length; i++) hash = (hash * 31 + q.id.charCodeAt(i)) >>> 0;
+  const order = q.options.map((text, origIdx) => ({ text, origIdx }));
+  for (let i = order.length - 1; i > 0; i--) {
+    hash = (hash * 1664525 + 1013904223) >>> 0;
+    const j = hash % (i + 1);
+    const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+  }
+  return order;
+}
+
+function renderDots() {
+  const dots = document.getElementById("dots");
+  dots.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const d = document.createElement("div");
+    d.className = "dot";
+    const saved = loadSaved(dailyKey(i));
+    if (saved !== null) d.classList.add(Number(saved) === dailySet[i].ans ? "ok" : "bad");
+    else if (i === currentStep) d.classList.add("cur");
+    dots.appendChild(d);
+  }
+}
+
+function renderDaily() {
+  refreshStats();
+  renderDots();
+  const host = document.getElementById("quizHost");
+  const allDone = [0,1,2].every(i => loadSaved(dailyKey(i)) !== null);
+
+  if (currentStep >= 3) {
+    let hit = 0;
+    for (let i = 0; i < 3; i++) if (Number(loadSaved(dailyKey(i))) === dailySet[i].ans) hit++;
+    document.getElementById("stepLabel").textContent = "오늘의 연상 완료";
+    host.innerHTML = `
+      <div class="card summary-card">
+        <div class="sum-big">${hit} / 3</div>
+        <div class="sum-sub">${hit === 3 ? "완벽해요! 3곳 모두 바로 맞혔어요." : hit >= 2 ? "감각 좋으세요! 무한 랜덤으로 더 달려 볼까요?" : "내일 0시에 새로운 3개 도시가 열려요!"}</div>
+        <div class="btn-row">
+          <button class="btn" type="button" id="btnReview">다시 보기</button>
+          <button class="btn primary" type="button" id="btnMore">무한 랜덤 풀기</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("btnReview").onclick = () => { currentStep = 0; renderDaily(); };
+    document.getElementById("btnMore").onclick = () => switchTab("random");
+    return;
+  }
+
+  document.getElementById("stepLabel").textContent = allDone ? `복습 · ${currentStep + 1} / 3` : `${currentStep + 1} / 3번째 도시`;
+  const q = dailySet[currentStep];
+  renderQuestionCard(host, q, loadSaved(dailyKey(currentStep)), (pickedIdx) => {
+    saveVal(dailyKey(currentStep), pickedIdx);
+    saveVal(keyFor(q.id), pickedIdx);
+    renderDaily();
+  }, {
+    nextLabel: currentStep < 2 ? "다음 도시" : "오늘 결과 보기",
+    onNext: () => { currentStep++; renderDaily(); },
+    onPrev: currentStep > 0 ? () => { currentStep--; renderDaily(); } : null
+  });
+}
+
+let randomTier = "전체";
+let randomQ = null;
+let randomPicked = null;
+function pickRandomQ() {
+  const byTier = randomTier === "전체" ? QUESTIONS : QUESTIONS.filter(q => q.level === randomTier);
+  const unsolved = byTier.filter(q => loadSaved(keyFor(q.id)) === null);
+  const pool = unsolved.length ? unsolved : byTier;
+  randomQ = pool[Math.floor(Math.random() * pool.length)];
+  randomPicked = null;
+}
+function renderRandom() {
+  refreshStats();
+  const rf = document.getElementById("randFilters");
+  const tiers = ["전체", "초보", "중급", "고급", "매니아"];
+  rf.innerHTML = tiers.map(t => `<button type="button" class="chip ${t === randomTier ? "active" : ""}" data-t="${t}">${t}</button>`).join("");
+  rf.querySelectorAll(".chip").forEach(c => {
+    c.onclick = () => { randomTier = c.dataset.t; pickRandomQ(); renderRandom(); };
+  });
+  if (!randomQ) pickRandomQ();
+  const host = document.getElementById("randomHost");
+  renderQuestionCard(host, randomQ, randomPicked, (pickedIdx) => {
+    randomPicked = pickedIdx;
+    saveVal(keyFor(randomQ.id), pickedIdx);
+    renderRandom();
+  }, {
+    nextLabel: "다음 랜덤 도시",
+    onNext: () => { pickRandomQ(); renderRandom(); }
+  });
+}
+
+function renderQuestionCard(container, q, savedVal, onPick, nav) {
+  const answered = savedVal !== null && savedVal !== undefined;
+  const picked = answered ? Number(savedVal) : -1;
+  const isOk = answered && picked === q.ans;
+  const disp = shuffledOptions(q);
+
+  const cluesHtml = q.clues.map((c, i) => `
+    <div class="clue-box">
+      <span class="clue-num">${i + 1}</span>
+      <span class="clue-text">${c}</span>
+    </div>
+  `).join("");
+
+  const choicesHtml = disp.map((item) => {
+    const idx = item.origIdx;
+    let cls = "choice";
+    if (answered) {
+      if (idx === q.ans) cls += " correct";
+      else if (idx === picked) cls += " wrong";
+      else cls += " dim";
+    }
+    return `<button type="button" class="${cls}" data-idx="${idx}" ${answered ? "disabled" : ""}>${item.text}</button>`;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="meta-row">
+        <div class="meta-left">
+          <span class="tag region">${q.region}</span>
+          <span class="tag ${levelClass(q.level)}">${q.level}</span>
+        </div>
+      </div>
+      <div class="clue-stack">${cluesHtml}</div>
+      <div class="eq-line">${answered ? `= ${q.options[q.ans]}` : "= 어느 도시일까요?"}</div>
+      <div class="choices">${choicesHtml}</div>
+      ${answered ? `
+        <div class="explain">
+          <div class="explain-head ${isOk ? "ok" : "bad"}">${isOk ? `정답! ${q.options[q.ans]}` : `정답은 ${q.options[q.ans]}`}</div>
+          <div>${q.exp}</div>
+          <div class="tip-box"><strong>여행 팁 · </strong>${q.tip}</div>
+        </div>
+        <div class="btn-row">
+          ${nav.onPrev ? `<button class="btn" type="button" id="qPrev">이전</button>` : ""}
+          <button class="btn primary" type="button" id="qNext">${nav.nextLabel}</button>
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  if (!answered) {
+    container.querySelectorAll(".choice").forEach(btn => { btn.onclick = () => onPick(Number(btn.dataset.idx)); });
+  } else {
+    const pBtn = document.getElementById("qPrev");
+    if (pBtn && nav.onPrev) pBtn.onclick = nav.onPrev;
+    const nBtn = document.getElementById("qNext");
+    if (nBtn && nav.onNext) nBtn.onclick = nav.onNext;
+  }
+}
+
+const TIERS = ["초보", "중급", "고급", "매니아"];
+const FILTERS = ["전체", "미풀이", ...TIERS, ...REGIONS];
+let curFilter = "전체";
+let searchQuery = "";
+let openArchiveId = null;
+
+function renderRegionGrid() {
+  const g = document.getElementById("regionGrid");
+  g.innerHTML = REGIONS.map(r => {
+    const list = QUESTIONS.filter(q => q.region === r);
+    const done = list.filter(q => {
+      const v = loadSaved(keyFor(q.id));
+      return v !== null && Number(v) === q.ans;
+    }).length;
+    const pct = Math.round((done / list.length) * 100);
+    return `
+      <button type="button" class="region-stat" data-r="${r}">
+        <div class="rs-top"><span>${r}</span><span class="rs-cnt">${done}/${list.length}</span></div>
+        <div class="rs-bar"><div class="rs-fill" style="width:${pct}%"></div></div>
+      </button>
+    `;
+  }).join("");
+  g.querySelectorAll(".region-stat").forEach(b => {
+    b.onclick = () => { curFilter = b.dataset.r; openArchiveId = null; renderArchive(); };
+  });
+}
+
+function renderArchive() {
+  refreshStats();
+  renderRegionGrid();
+  const fHost = document.getElementById("filters");
+  fHost.innerHTML = FILTERS.map(f => `<button type="button" class="chip ${f === curFilter ? "active" : ""}" data-f="${f}">${f}</button>`).join("");
+  fHost.querySelectorAll(".chip").forEach(c => {
+    c.onclick = () => { curFilter = c.dataset.f; openArchiveId = null; renderArchive(); };
+  });
+
+  const qHost = document.getElementById("archiveQuizHost");
+  const listHost = document.getElementById("archiveList");
+  const regionGrid = document.getElementById("regionGrid");
+  const searchRow = document.querySelector(".search-row");
+
+  if (openArchiveId) {
+    const q = QUESTIONS.find(x => x.id === openArchiveId);
+    qHost.classList.remove("hidden");
+    listHost.classList.add("hidden");
+    regionGrid.classList.add("hidden");
+    searchRow.classList.add("hidden");
+    renderQuestionCard(qHost, q, loadSaved(keyFor(q.id)), (pickedIdx) => {
+      saveVal(keyFor(q.id), pickedIdx);
+      renderArchive();
+    }, {
+      nextLabel: "도감으로 돌아가기",
+      onNext: () => { openArchiveId = null; renderArchive(); }
+    });
+    return;
+  }
+
+  qHost.classList.add("hidden");
+  listHost.classList.remove("hidden");
+  regionGrid.classList.remove("hidden");
+  searchRow.classList.remove("hidden");
+
+  const kw = searchQuery.trim().toLowerCase();
+  const items = QUESTIONS.filter(q => {
+    if (curFilter === "미풀이" && loadSaved(keyFor(q.id)) !== null) return false;
+    else if (TIERS.includes(curFilter) && q.level !== curFilter) return false;
+    else if (REGIONS.includes(curFilter) && q.region !== curFilter) return false;
+    if (kw) {
+      const hay = (q.clues.join(" ") + " " + q.options[0] + " " + q.region).toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  listHost.innerHTML = items.map(q => {
+    const v = loadSaved(keyFor(q.id));
+    let st = `<span class="li-status" style="color:var(--faint);">미풀이</span>`;
+    if (v !== null) {
+      st = Number(v) === q.ans ? `<span class="li-status ok">수집</span>` : `<span class="li-status bad">오답</span>`;
+    }
+    return `
+      <button type="button" class="list-item" data-id="${q.id}">
+        <div>
+          <div class="li-title">${q.clues.join(" · ")}</div>
+          <div class="li-sub">${q.region} · ${q.level}</div>
+        </div>
+        ${st}
+      </button>
+    `;
+  }).join("") || `<div class="note-line">조건에 맞는 도시가 없어요.</div>`;
+
+  listHost.querySelectorAll(".list-item").forEach(b => {
+    b.onclick = () => { openArchiveId = b.dataset.id; renderArchive(); };
+  });
+}
+
+function switchTab(which) {
+  document.getElementById("tabDaily").classList.toggle("active", which === "daily");
+  document.getElementById("tabRandom").classList.toggle("active", which === "random");
+  document.getElementById("tabArchive").classList.toggle("active", which === "archive");
+  document.getElementById("viewDaily").classList.toggle("hidden", which !== "daily");
+  document.getElementById("viewRandom").classList.toggle("hidden", which !== "random");
+  document.getElementById("viewArchive").classList.toggle("hidden", which !== "archive");
+  if (which === "daily") renderDaily();
+  else if (which === "random") renderRandom();
+  else renderArchive();
+}
+
+document.getElementById("tabDaily").onclick = () => switchTab("daily");
+document.getElementById("tabRandom").onclick = () => switchTab("random");
+document.getElementById("tabArchive").onclick = () => switchTab("archive");
+document.getElementById("searchInput").oninput = (e) => { searchQuery = e.target.value; renderArchive(); };
+
+for (let i = 0; i < 3; i++) {
+  if (loadSaved(dailyKey(i)) === null) { currentStep = i; break; }
+  if (i === 2) currentStep = 3;
+}
+renderDaily();
+</script>
+</body>
+</html>
